@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-Speech App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Text-to-Speech App</h1>
+
+        <div class="mode-selector">
+            <label>
+                <input type="radio" name="mode" value="online" checked>
+                Online (Edge TTS - High Quality)
+            </label>
+            <label>
+                <input type="radio" name="mode" value="offline">
+                Offline (pyttsx3)
+            </label>
+        </div>
+
+        <div class="voice-section">
+            <label for="voice-select">Voice:</label>
+            <select id="voice-select">
+                <option value="en-US-AriaNeural">en-US-AriaNeural (Female)</option>
+                <option value="en-US-GuyNeural">en-US-GuyNeural (Male)</option>
+                <option value="en-GB-SoniaNeural">en-GB-SoniaNeural (Female, British)</option>
+                <option value="en-GB-RyanNeural">en-GB-RyanNeural (Male, British)</option>
+                <option value="en-AU-NatashaNeural">en-AU-NatashaNeural (Female, Australian)</option>
+                <option value="en-AU-WilliamNeural">en-AU-WilliamNeural (Male, Australian)</option>
+            </select>
+        </div>
+
+        <div class="settings-section">
+            <div class="setting">
+                <label for="rate-slider">Speech Rate: <span id="rate-value">0%</span></label>
+                <input type="range" id="rate-slider" min="-50" max="50" value="0">
+            </div>
+            <div class="setting">
+                <label for="volume-slider">Volume: <span id="volume-value">0%</span></label>
+                <input type="range" id="volume-slider" min="-50" max="50" value="0">
+            </div>
+        </div>
+
+        <div class="text-section">
+            <label for="text-input">Enter Text:</label>
+            <textarea id="text-input" rows="6" placeholder="Type or paste your text here..."></textarea>
+        </div>
+
+        <div class="button-section">
+            <button id="speak-btn" class="btn btn-primary">
+                <span>🔊 Speak</span>
+            </button>
+            <button id="save-btn" class="btn btn-secondary">
+                <span>💾 Save to File</span>
+            </button>
+            <button id="stop-btn" class="btn btn-danger" disabled>
+                <span>⏹ Stop</span>
+            </button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="footer">
+            <button id="list-voices-btn" class="btn-link">View All Available Voices</button>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

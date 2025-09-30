@@ -1,0 +1,4 @@
+node_modules/
+*.mp3
+temp_speech.mp3
+.claude/
