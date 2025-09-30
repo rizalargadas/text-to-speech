@@ -8,11 +8,16 @@ const volumeSlider = document.getElementById('volume-slider');
 const rateValue = document.getElementById('rate-value');
 const volumeValue = document.getElementById('volume-value');
 const textInput = document.getElementById('text-input');
-const speakBtn = document.getElementById('speak-btn');
+const previewBtn = document.getElementById('preview-btn');
 const saveBtn = document.getElementById('save-btn');
 const stopBtn = document.getElementById('stop-btn');
 const status = document.getElementById('status');
 const listVoicesBtn = document.getElementById('list-voices-btn');
+const audioPreview = document.getElementById('audio-preview');
+const audioPlayer = document.getElementById('audio-player');
+const closePreview = document.getElementById('close-preview');
+const charCount = document.getElementById('char-count');
+const wordCount = document.getElementById('word-count');
 
 // Update slider displays
 rateSlider.addEventListener('input', (e) => {
@@ -21,6 +26,23 @@ rateSlider.addEventListener('input', (e) => {
 
 volumeSlider.addEventListener('input', (e) => {
     volumeValue.textContent = `${e.target.value > 0 ? '+' : ''}${e.target.value}%`;
+});
+
+// Character and word counter
+textInput.addEventListener('input', (e) => {
+    const text = e.target.value;
+    const chars = text.length;
+    const words = text.trim().split(/\s+/).filter(word => word.length > 0).length;
+
+    charCount.textContent = chars;
+    wordCount.textContent = words;
+});
+
+// Close preview
+closePreview.addEventListener('click', () => {
+    audioPreview.style.display = 'none';
+    audioPlayer.pause();
+    audioPlayer.src = '';
 });
 
 // Mode change
@@ -71,8 +93,8 @@ async function loadOfflineVoices() {
     }
 }
 
-// Speak
-speakBtn.addEventListener('click', async () => {
+// Preview
+previewBtn.addEventListener('click', async () => {
     const text = textInput.value.trim();
     if (!text) {
         showStatus('Please enter some text', 'error');
@@ -81,34 +103,35 @@ speakBtn.addEventListener('click', async () => {
 
     const mode = document.querySelector('input[name="mode"]:checked').value;
 
-    speakBtn.disabled = true;
+    if (mode === 'offline') {
+        showStatus('Preview only works with online mode', 'error');
+        return;
+    }
+
+    previewBtn.disabled = true;
     saveBtn.disabled = true;
     stopBtn.disabled = false;
 
     try {
-        if (mode === 'online') {
-            await speakOnline(text);
-        } else {
-            await speakOffline(text);
-        }
+        await generatePreview(text);
     } catch (error) {
         showStatus('Error: ' + error.message, 'error');
     } finally {
-        speakBtn.disabled = false;
+        previewBtn.disabled = false;
         saveBtn.disabled = false;
         stopBtn.disabled = true;
     }
 });
 
-// Speak online
-async function speakOnline(text) {
+// Generate preview
+async function generatePreview(text) {
     const voice = voiceSelect.value;
     const rate = parseInt(rateSlider.value);
     const volume = parseInt(volumeSlider.value);
 
-    showStatus('Generating speech...', 'info');
+    showStatus('Generating preview...', 'info');
 
-    const response = await fetch(`${API_URL}/speak-online`, {
+    const response = await fetch(`${API_URL}/generate-preview`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -122,9 +145,12 @@ async function speakOnline(text) {
     const data = await response.json();
 
     if (data.success) {
-        showStatus('Playing...', 'success');
+        // Load audio file into player
+        audioPlayer.src = `${API_URL}/audio/${data.filename}`;
+        audioPreview.style.display = 'block';
+        showStatus('Preview ready!', 'success');
     } else {
-        throw new Error(data.error || 'Failed to generate speech');
+        throw new Error(data.error || 'Failed to generate preview');
     }
 }
 

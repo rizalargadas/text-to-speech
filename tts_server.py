@@ -160,6 +160,49 @@ def save_to_file():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/generate-preview', methods=['POST'])
+def generate_preview():
+    """Generate preview audio file"""
+    if not EDGE_TTS_AVAILABLE:
+        return jsonify({'error': 'Edge TTS not available'}), 400
+
+    data = request.json
+    text = data.get('text', '')
+    voice = data.get('voice', 'en-US-AriaNeural')
+    rate = data.get('rate', '+0%')
+    volume = data.get('volume', '+0%')
+
+    if not text:
+        return jsonify({'error': 'No text provided'}), 400
+
+    try:
+        import time
+        filename = f'preview_{int(time.time())}.mp3'
+        filepath = os.path.join('previews', filename)
+
+        # Create previews directory if it doesn't exist
+        os.makedirs('previews', exist_ok=True)
+
+        async def _generate():
+            communicate = edge_tts.Communicate(text, voice, rate=rate, volume=volume)
+            await communicate.save(filepath)
+
+        asyncio.run(_generate())
+        return jsonify({'success': True, 'filename': filename})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/audio/<filename>', methods=['GET'])
+def serve_audio(filename):
+    """Serve audio files"""
+    try:
+        filepath = os.path.join('previews', filename)
+        return send_file(filepath, mimetype='audio/mpeg')
+    except Exception as e:
+        return jsonify({'error': str(e)}), 404
+
+
 @app.route('/health', methods=['GET'])
 def health():
     """Health check endpoint"""
